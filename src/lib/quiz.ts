@@ -36,7 +36,7 @@ export function ordinal(n: number) {
 
 export function imageUrl(path: string | null | undefined) {
   if (!path) return null;
-  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/question-images/${path}`;
+  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${QUESTION_IMAGE_BUCKET}/${path}`;
 }
 
-export const QUESTION_IMAGE_BUCKET = "question-images";
+export const QUESTION_IMAGE_BUCKET = "mindright-question-images";

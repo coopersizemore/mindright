@@ -8,6 +8,9 @@ export async function createClient() {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
+      // All Mindright tables live in the "mindright" schema (see the migration),
+      // so the app can share a Supabase project with other apps.
+      db: { schema: "mindright" },
       cookies: {
         getAll() {
           return cookieStore.getAll();
