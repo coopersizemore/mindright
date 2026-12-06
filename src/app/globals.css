@@ -1,0 +1,781 @@
+/*
+  Mindright: a pub-quiz answer sheet.
+  Blue ballpoint ink on cool paper. Answers are handwritten on ruled lines;
+  results are marked in red pencil with a highlighter on the right ones.
+*/
+
+:root {
+  --paper: #e9edf4;
+  --sheet: #fbfcfe;
+  --ink: #1b2a6b;
+  --graphite: #4d5674;
+  --rule: #c7d1e5;
+  --pencil: #cf2e3a;
+  --highlight: #f4e35a;
+  --focus: #3a5bd9;
+
+  --font-ui: var(--font-bricolage), system-ui, sans-serif;
+  --font-hand: var(--font-kalam), "Segoe Print", cursive;
+
+  --step--1: 0.8125rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.3125rem;
+  --step-2: 1.65rem;
+  --step-3: 2.1rem;
+  --step-4: 2.75rem;
+
+  --line: 2.75rem; /* ruled line height on the answer sheet */
+  --measure: 44rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--step-0);
+  line-height: 1.55;
+  font-optical-sizing: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.1;
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  font-size: var(--step-4);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+h2 {
+  font-size: var(--step-2);
+}
+
+h3 {
+  font-size: var(--step-1);
+}
+
+p {
+  margin: 0;
+}
+
+.muted {
+  color: var(--graphite);
+}
+
+.small {
+  font-size: var(--step--1);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Page frame ---------- */
+
+.frame {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 0 1.25rem 5rem;
+}
+
+.site-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem 0 2.5rem;
+  flex-wrap: wrap;
+}
+
+.wordmark {
+  font-weight: 800;
+  font-size: var(--step-2);
+  letter-spacing: -0.05em;
+  text-decoration: none;
+  font-stretch: 85%;
+}
+
+.wordmark .tick {
+  color: var(--pencil);
+  font-family: var(--font-hand);
+  font-weight: 700;
+  margin-left: 0.05em;
+}
+
+.site-nav {
+  display: flex;
+  gap: 1.25rem;
+  align-items: baseline;
+  font-size: var(--step--1);
+  flex-wrap: wrap;
+}
+
+.site-nav form {
+  display: inline;
+}
+
+.link-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.stack > * + * {
+  margin-top: 1rem;
+}
+
+.stack-lg > * + * {
+  margin-top: 2.5rem;
+}
+
+.intro {
+  max-width: 34rem;
+}
+
+.intro p {
+  margin-top: 0.75rem;
+  font-size: var(--step-1);
+  color: var(--graphite);
+  line-height: 1.4;
+}
+
+/* ---------- Buttons & fields ---------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font: inherit;
+  font-weight: 700;
+  font-size: var(--step-0);
+  padding: 0.7rem 1.4rem;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--sheet);
+  cursor: pointer;
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.button:hover {
+  background: #121e52;
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.button.secondary {
+  background: transparent;
+  color: var(--ink);
+}
+
+.button.secondary:hover {
+  background: rgba(27, 42, 107, 0.06);
+}
+
+.button.small-btn {
+  font-size: var(--step--1);
+  padding: 0.4rem 0.9rem;
+}
+
+.button.danger {
+  background: transparent;
+  border-color: var(--pencil);
+  color: var(--pencil);
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.field label,
+.field .label {
+  font-weight: 600;
+  font-size: var(--step--1);
+}
+
+.field .hint {
+  font-size: var(--step--1);
+  color: var(--graphite);
+}
+
+.input,
+.textarea {
+  font: inherit;
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1.5px solid var(--rule);
+  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+  width: 100%;
+}
+
+.input:focus,
+.textarea:focus {
+  border-color: var(--ink);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(58, 91, 217, 0.25);
+}
+
+.textarea {
+  min-height: 5rem;
+  resize: vertical;
+}
+
+.checkbox {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.checkbox input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--ink);
+}
+
+.form-error {
+  color: var(--pencil);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.notice {
+  border-left: 3px solid var(--ink);
+  padding: 0.25rem 0 0.25rem 1rem;
+}
+
+/* ---------- Quiz lists ---------- */
+
+.quiz-group > h2 {
+  font-size: var(--step-0);
+  color: var(--graphite);
+  font-weight: 600;
+  letter-spacing: 0;
+  margin-bottom: 0.25rem;
+}
+
+.quiz-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.quiz-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--rule);
+  text-decoration: none;
+}
+
+.quiz-row:hover .quiz-title {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.quiz-title {
+  font-size: var(--step-1);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.quiz-meta {
+  font-size: var(--step--1);
+  color: var(--graphite);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.quiz-meta .open-now {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* ---------- The answer sheet ---------- */
+
+.sheet {
+  position: relative;
+  background-color: var(--sheet);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--line) - 1px),
+    var(--rule) calc(var(--line) - 1px),
+    var(--rule) var(--line)
+  );
+  background-position: 0 0.4rem;
+  padding: var(--line) 1.25rem var(--line) 4.25rem;
+  border-radius: 3px;
+  box-shadow:
+    0 1px 0 rgba(27, 42, 107, 0.08),
+    0 12px 30px -18px rgba(27, 42, 107, 0.35);
+}
+
+/* the red margin rule */
+.sheet::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3.25rem;
+  width: 1.5px;
+  background: rgba(207, 46, 58, 0.45);
+}
+
+.sheet-head {
+  min-height: calc(var(--line) * 2);
+  padding-bottom: 0.4rem;
+}
+
+.sheet-head h1 {
+  font-size: var(--step-3);
+}
+
+.q-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.q-item {
+  position: relative;
+  padding: 0.4rem 0 calc(var(--line) * 0.5);
+}
+
+.q-num {
+  position: absolute;
+  left: -3.5rem;
+  width: 2.5rem;
+  text-align: right;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--graphite);
+}
+
+.q-prompt {
+  font-weight: 600;
+  line-height: 1.35;
+  padding-top: 0.15rem;
+  white-space: pre-wrap;
+}
+
+.q-image {
+  display: block;
+  max-width: 100%;
+  max-height: 22rem;
+  margin: 0.75rem 0 0.25rem;
+  border-radius: 3px;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.answer-input {
+  display: block;
+  width: 100%;
+  margin-top: 0.35rem;
+  font-family: var(--font-hand);
+  font-size: 1.6rem;
+  line-height: 1.2;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 0.2rem 0;
+}
+
+.answer-input::placeholder {
+  color: var(--rule);
+}
+
+.answer-input:focus {
+  outline: none;
+  border-bottom-color: var(--ink);
+}
+
+.sheet-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-top: 1rem;
+}
+
+.clock {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--step--1);
+  color: var(--graphite);
+}
+
+/* ---------- Results: red pencil marking ---------- */
+
+.score-mark {
+  display: inline-block;
+  font-family: var(--font-hand);
+  color: var(--pencil);
+  font-size: var(--step-4);
+  line-height: 1;
+  padding: 0.35em 0.6em 0.25em;
+  position: relative;
+  transform: rotate(-4deg);
+}
+
+.score-mark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2.5px solid var(--pencil);
+  border-radius: 50% 46% 52% 44% / 55% 48% 52% 45%;
+  transform: rotate(3deg);
+}
+
+.answer-given {
+  font-family: var(--font-hand);
+  font-size: 1.6rem;
+  line-height: 1.2;
+  margin-top: 0.35rem;
+  display: inline-block;
+  padding: 0 0.15em;
+}
+
+.answer-given.right {
+  background: linear-gradient(
+    to bottom,
+    transparent 0 18%,
+    var(--highlight) 18% 88%,
+    transparent 88%
+  );
+}
+
+.answer-given.wrong {
+  text-decoration: line-through;
+  text-decoration-color: var(--pencil);
+  text-decoration-thickness: 2px;
+}
+
+.answer-given.blank {
+  color: var(--graphite);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  font-style: italic;
+}
+
+.mark {
+  position: absolute;
+  left: -1.25rem;
+  top: 2.1rem;
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 1;
+  color: var(--pencil);
+}
+
+.correction {
+  font-family: var(--font-hand);
+  color: var(--pencil);
+  font-size: 1.3rem;
+  margin-left: 0.75rem;
+}
+
+/* ---------- Leaderboard ---------- */
+
+.board {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.board caption {
+  text-align: left;
+  font-weight: 700;
+  font-size: var(--step-2);
+  letter-spacing: -0.02em;
+  padding-bottom: 0.75rem;
+}
+
+.board th {
+  text-align: left;
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--graphite);
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.board td {
+  padding: 0.7rem 0.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.board .rank {
+  width: 3rem;
+  font-weight: 800;
+}
+
+.board .right-col {
+  text-align: right;
+}
+
+.board tr.me td {
+  background: rgba(244, 227, 90, 0.45);
+}
+
+.board tr.top .rank {
+  color: var(--pencil);
+  font-family: var(--font-hand);
+  font-size: 1.35rem;
+}
+
+/* ---------- Admin ---------- */
+
+.admin-q {
+  border-top: 1.5px solid var(--ink);
+  padding-top: 1rem;
+}
+
+.admin-q-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.row-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.pill {
+  display: inline-block;
+  font-size: var(--step--1);
+  font-weight: 700;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+}
+
+.pill.open {
+  color: var(--ink);
+  background: var(--highlight);
+  border-color: var(--highlight);
+}
+
+.pill.draft,
+.pill.closed {
+  color: var(--graphite);
+}
+
+.pill.upcoming {
+  color: var(--ink);
+}
+
+.thumb {
+  max-width: 10rem;
+  max-height: 7rem;
+  border-radius: 3px;
+  border: 1px solid var(--rule);
+  display: block;
+}
+
+.panel {
+  background: var(--sheet);
+  border-radius: 6px;
+  padding: 1.5rem;
+  border: 1px solid var(--rule);
+}
+
+@media (max-width: 560px) {
+  :root {
+    --step-4: 2.2rem;
+    --step-3: 1.8rem;
+  }
+
+  .sheet {
+    padding-left: 3.25rem;
+    padding-right: 1rem;
+  }
+
+  .sheet::before {
+    left: 2.4rem;
+  }
+
+  .q-num {
+    left: -3rem;
+    width: 2rem;
+  }
+
+  .mark {
+    left: -1rem;
+  }
+
+  .quiz-row {
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .quiz-meta {
+    text-align: left;
+  }
+
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .score-mark {
+    animation: mark-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  @keyframes mark-in {
+    from {
+      opacity: 0;
+      transform: rotate(-14deg) scale(1.35);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(-4deg) scale(1);
+    }
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Ruled-line rhythm: every row of text sits on a rule ---------- */
+
+.sheet {
+  background-position: 0 -0.3rem;
+  padding-top: var(--line);
+  padding-bottom: var(--line);
+}
+
+.sheet .sheet-head {
+  min-height: 0;
+  padding-bottom: 0;
+  margin-bottom: var(--line);
+}
+
+.sheet .sheet-head h1,
+.sheet .sheet-head p,
+.sheet .sheet-head .clock {
+  line-height: var(--line);
+}
+
+.sheet .sheet-head .stack > * + * {
+  margin-top: 0;
+}
+
+.sheet .q-item {
+  padding: 0;
+  margin-bottom: var(--line);
+}
+
+.sheet .q-prompt,
+.sheet .q-num {
+  line-height: var(--line);
+  padding-top: 0;
+}
+
+.sheet .answer-input {
+  height: var(--line);
+  line-height: var(--line);
+  margin-top: 0;
+  padding: 0;
+}
+
+.sheet .answer-given,
+.sheet .correction {
+  line-height: var(--line);
+  margin-top: 0;
+}
+
+.sheet .q-item > div {
+  line-height: var(--line);
+}
+
+.sheet .q-item > p.small {
+  line-height: var(--line);
+}
+
+.sheet .mark {
+  top: var(--line);
+  line-height: var(--line);
+}
+
+.sheet .q-image {
+  margin: 0 0 var(--line);
+  max-height: calc(var(--line) * 8);
+}
+
+.sheet .sheet-foot {
+  padding-top: 0;
+  min-height: var(--line);
+}
