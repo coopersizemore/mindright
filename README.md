@@ -1,8 +1,11 @@
 # Mindright
 
-Trivia quizzes with a leaderboard. Players sign in with an email link, type answers
-to each question, are marked on submit, and land on a per-quiz and an all-time
-leaderboard (ties go to the faster finisher). Admins write quizzes at `/admin`.
+Trivia quizzes with a leaderboard. A new 5-question quiz drops every Monday,
+Wednesday, and Friday. Players sign in with Google, type answers, are marked on
+submit, and land on a per-quiz leaderboard plus all-time boards for total correct
+and average out of 5. Past quizzes stay playable in the archive. Players can
+request categories and submit whole rounds at `/suggest`; admins write quizzes and
+review suggestions at `/admin`.
 
 Stack: Next.js 16 (Vercel) · Supabase (Postgres, Auth, Storage) · Cloudflare DNS.
 
@@ -16,7 +19,17 @@ Stack: Next.js 16 (Vercel) · Supabase (Postgres, Auth, Storage) · Cloudflare D
   `started_at` server-side. Time = submitted − started.
 - **One attempt per player per quiz.** An admin can reset an attempt from the quiz's
   admin page.
-- **Admins** are rows in `public.admins`. There's no UI to grant admin, on purpose.
+- **Exactly 5 questions.** The database refuses a 6th question and won't let a
+  quiz be published with fewer than 5.
+- **Fixed schedule.** Each quiz has a `drop_date`, which must be a Monday,
+  Wednesday, or Friday, with one quiz per day. It opens at midnight
+  America/New_York on that day (a trigger sets `opens_at`) and never closes.
+  The schedule logic lives in `src/lib/schedule.ts` and the
+  `20261207000000_schedule_and_suggestions.sql` migration; keep them in step.
+- **Suggestions.** `category_requests` and `round_submissions` are private to the
+  submitter and admins. Players can have at most 10 waiting category requests and
+  5 waiting rounds. `create_quiz_from_round()` turns a round into a draft quiz.
+- **Admins** are rows in `mindright.admins`. There's no UI to grant admin, on purpose.
 
 ## Local development
 
@@ -36,7 +49,7 @@ Configuration → Redirect URLs.
 Everything lives in its own `mindright` and `mindright_private` schemas plus a
 `mindright-question-images` bucket, so it can share a project with other apps.
 
-1. **SQL Editor**: paste `supabase/migrations/20261206000000_init.sql` and run it.
+1. **SQL Editor**: run each file in `supabase/migrations/` in order.
 2. **Project Settings → Data API → Exposed schemas**: add `mindright` and save.
    Without this, every request fails with "Invalid schema: mindright".
 3. **Authentication → URL Configuration → Redirect URLs**: add

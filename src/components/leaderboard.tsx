@@ -4,7 +4,8 @@ export type BoardRow = {
   user_id: string;
   display_name: string;
   rank: number;
-  score: number;
+  /** A number, or preformatted text such as "4.20". */
+  score: number | string;
   duration_ms: number;
   detail?: string;
 };
@@ -14,6 +15,7 @@ export function Leaderboard({
   caption,
   currentUserId,
   scoreLabel = "Score",
+  timeLabel = "Time",
   outOf,
   empty,
 }: {
@@ -21,6 +23,7 @@ export function Leaderboard({
   caption: string;
   currentUserId?: string | null;
   scoreLabel?: string;
+  timeLabel?: string;
   outOf?: number;
   empty: string;
 }) {
@@ -41,7 +44,7 @@ export function Leaderboard({
           <th scope="col">#</th>
           <th scope="col">Player</th>
           <th scope="col" className="right-col">{scoreLabel}</th>
-          <th scope="col" className="right-col">Time</th>
+          <th scope="col" className="right-col">{timeLabel}</th>
         </tr>
       </thead>
       <tbody>

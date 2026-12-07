@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/session";
-import { QUESTION_IMAGE_BUCKET } from "@/lib/quiz";
+import { QUESTION_IMAGE_BUCKET, QUIZ_SIZE } from "@/lib/quiz";
+import { isDropDay } from "@/lib/schedule";
 
 function str(fd: FormData, key: string) {
   return String(fd.get(key) ?? "").trim();
@@ -42,22 +43,31 @@ export async function createQuiz(formData: FormData) {
 
 export async function updateQuiz(quizId: string, formData: FormData) {
   const { supabase } = await requireAdmin();
-  const opens = str(formData, "opens_at") || null;
-  const closes = str(formData, "closes_at") || null;
-  if (opens && closes && new Date(opens) >= new Date(closes)) {
-    fail(quizId, "The close time must be after the open time.");
+  const dropDate = str(formData, "drop_date") || null;
+  const published = formData.get("published") === "on";
+  if (dropDate && !isDropDay(dropDate)) fail(quizId, "Quizzes drop on Mondays, Wednesdays, and Fridays.");
+
+  if (published) {
+    if (!dropDate) fail(quizId, "Pick a drop day before publishing.");
+    const { data: quiz } = await supabase.from("quizzes").select("question_count").eq("id", quizId).single();
+    if ((quiz?.question_count ?? 0) !== QUIZ_SIZE) {
+      fail(quizId, `A quiz needs exactly ${QUIZ_SIZE} questions before you can publish it.`);
+    }
   }
+
   const { error } = await supabase
     .from("quizzes")
     .update({
       title: str(formData, "title"),
       description: str(formData, "description"),
-      published: formData.get("published") === "on",
-      opens_at: opens,
-      closes_at: closes,
+      published,
+      drop_date: dropDate,
     })
     .eq("id", quizId);
-  if (error) fail(quizId, error.message);
+  if (error) {
+    if (error.code === "23505") fail(quizId, "Another quiz already drops that day. Pick a different one.");
+    fail(quizId, error.message);
+  }
   revalidatePath(`/admin/q/${quizId}`);
   redirect(`/admin/q/${quizId}?saved=details`);
 }
@@ -97,6 +107,9 @@ export async function addQuestion(quizId: string, formData: FormData) {
   const answers = parseAnswers(str(formData, "answers"));
   if (!prompt) fail(quizId, "Write the question first.");
   if (answers.length === 0) fail(quizId, "Add at least one accepted answer.");
+
+  const { data: quiz } = await supabase.from("quizzes").select("question_count").eq("id", quizId).single();
+  if ((quiz?.question_count ?? 0) >= QUIZ_SIZE) fail(quizId, `A quiz has exactly ${QUIZ_SIZE} questions.`);
 
   const { data: last } = await supabase
     .from("questions")
@@ -168,6 +181,10 @@ export async function updateQuestion(quizId: string, questionId: string, formDat
 
 export async function deleteQuestion(quizId: string, questionId: string) {
   const { supabase } = await requireAdmin();
+  const { data: quiz } = await supabase.from("quizzes").select("published").eq("id", quizId).single();
+  if (quiz?.published) {
+    fail(quizId, `Published quizzes need all ${QUIZ_SIZE} questions. Edit this one instead, or unpublish first.`);
+  }
   const { data: q } = await supabase.from("questions").select("image_path").eq("id", questionId).single();
   const { error } = await supabase.from("questions").delete().eq("id", questionId);
   if (error) fail(quizId, error.message);
@@ -206,4 +223,45 @@ export async function deleteAttempt(quizId: string, attemptId: string) {
   if (error) fail(quizId, error.message);
   revalidatePath(`/admin/q/${quizId}`);
   redirect(`/admin/q/${quizId}#submissions`);
+}
+
+// ---------------------------------------------------------------------------
+// Player suggestions
+// ---------------------------------------------------------------------------
+
+function failSuggestions(message: string): never {
+  redirect(`/admin/suggestions?error=${encodeURIComponent(message)}`);
+}
+
+export async function createQuizFromRound(submissionId: string) {
+  const { supabase } = await requireAdmin();
+  const { data: quizId, error } = await supabase.rpc("create_quiz_from_round", {
+    p_submission_id: submissionId,
+  });
+  if (error) failSuggestions(error.message);
+  revalidatePath("/admin/suggestions");
+  redirect(`/admin/q/${quizId}`);
+}
+
+export async function setRoundStatus(submissionId: string, status: "pending" | "dismissed") {
+  const { supabase } = await requireAdmin();
+  const { error } = await supabase
+    .from("round_submissions")
+    .update({ status, reviewed_at: status === "pending" ? null : new Date().toISOString() })
+    .eq("id", submissionId)
+    .is("quiz_id", null);
+  if (error) failSuggestions(error.message);
+  revalidatePath("/admin/suggestions");
+  redirect("/admin/suggestions#rounds");
+}
+
+export async function setCategoryStatus(requestId: string, status: "pending" | "used" | "dismissed") {
+  const { supabase } = await requireAdmin();
+  const { error } = await supabase
+    .from("category_requests")
+    .update({ status, reviewed_at: status === "pending" ? null : new Date().toISOString() })
+    .eq("id", requestId);
+  if (error) failSuggestions(error.message);
+  revalidatePath("/admin/suggestions");
+  redirect("/admin/suggestions#categories");
 }

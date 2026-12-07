@@ -1,26 +1,57 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/session";
-import { quizStatus, type Quiz } from "@/lib/quiz";
+import { QUIZ_SIZE, quizStatus, type Quiz } from "@/lib/quiz";
+import { formatDropDay, nextDropDay } from "@/lib/schedule";
 import { SubmitButton } from "@/components/submit-button";
-import { LocalTime } from "@/components/local-time";
 import { createQuiz } from "./actions";
 
 export const metadata: Metadata = { title: "Admin" };
 
-const STATUS_LABEL = { draft: "Draft", upcoming: "Scheduled", open: "Open", closed: "Closed" };
+const STATUS_LABEL = { draft: "Draft", upcoming: "Scheduled", open: "Live", closed: "Closed" };
 
 export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   const sp = await searchParams;
   const { supabase } = await requireAdmin();
-  const { data } = await supabase.from("quizzes").select("*").order("created_at", { ascending: false });
+  const [{ data }, { count: pendingRounds }, { count: pendingCategories }] = await Promise.all([
+    supabase
+      .from("quizzes")
+      .select("*")
+      .order("drop_date", { ascending: false, nullsFirst: true })
+      .order("created_at", { ascending: false }),
+    supabase.from("round_submissions").select("id", { count: "exact", head: true }).eq("status", "pending"),
+    supabase.from("category_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
+  ]);
   const quizzes = (data ?? []) as Quiz[];
+  const next = nextDropDay();
+  const nextIsCovered = quizzes.some((q) => q.published && q.drop_date === next);
+  const pending = (pendingRounds ?? 0) + (pendingCategories ?? 0);
 
   return (
     <div className="stack-lg">
       <div className="intro">
         <h1>Your quizzes</h1>
-        <p>Write questions, set when each quiz opens and closes, and publish it when it&apos;s ready.</p>
+        <p>
+          Each quiz has {QUIZ_SIZE} questions and drops on a Monday, Wednesday, or Friday at midnight
+          Eastern.
+        </p>
+      </div>
+
+      <div className="stack">
+        <p className={nextIsCovered ? "muted" : "notice"}>
+          Next drop: <strong>{formatDropDay(next)}</strong>.{" "}
+          {nextIsCovered ? "A quiz is scheduled." : "Nothing is scheduled for it yet."}
+        </p>
+        <p>
+          <Link href="/admin/suggestions">Player suggestions</Link>
+          {pending > 0 && (
+            <span className="muted">
+              {" "}
+              ({pendingRounds ?? 0} {pendingRounds === 1 ? "round" : "rounds"}, {pendingCategories ?? 0}{" "}
+              {pendingCategories === 1 ? "category" : "categories"} waiting)
+            </span>
+          )}
+        </p>
       </div>
 
       <form action={createQuiz} className="panel stack">
@@ -44,11 +75,12 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                   <span className="quiz-title">{q.title}</span>
                   <span className="quiz-meta">
                     <span className={`pill ${status}`}>{STATUS_LABEL[status]}</span>{" "}
-                    {q.question_count} questions
-                    {status === "upcoming" && q.opens_at && (
+                    {q.question_count}/{QUIZ_SIZE} questions
+                    {q.drop_date && (
                       <>
                         <br />
-                        Opens <LocalTime iso={q.opens_at} />
+                        {status === "upcoming" ? "Drops" : status === "draft" ? "Set for" : "Dropped"}{" "}
+                        {formatDropDay(q.drop_date, true)}
                       </>
                     )}
                   </span>

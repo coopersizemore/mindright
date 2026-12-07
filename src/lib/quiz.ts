@@ -5,9 +5,13 @@ export type Quiz = {
   published: boolean;
   opens_at: string | null;
   closes_at: string | null;
+  drop_date: string | null;
   question_count: number;
   created_at: string;
 };
+
+/** Every quiz has exactly this many questions (enforced in the database). */
+export const QUIZ_SIZE = 5;
 
 export type QuizStatus = "draft" | "upcoming" | "open" | "closed";
 

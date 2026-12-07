@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/session";
-import { formatDuration, imageUrl, quizStatus, type Quiz } from "@/lib/quiz";
+import { formatDuration, imageUrl, QUIZ_SIZE, quizStatus, type Quiz } from "@/lib/quiz";
+import { dropDaysFrom, formatDropDay, todayInDropZone } from "@/lib/schedule";
 import { SubmitButton } from "@/components/submit-button";
-import { DateTimeField } from "@/components/datetime-field";
 import { LocalTime } from "@/components/local-time";
 import {
   addQuestion,
@@ -20,8 +20,8 @@ export const metadata: Metadata = { title: "Edit quiz" };
 
 const STATUS_TEXT = {
   draft: "Draft. Players can't see it until you publish it.",
-  upcoming: "Published and scheduled. It appears when it opens.",
-  open: "Open. Players can take it now.",
+  upcoming: "Published and scheduled. It appears at midnight Eastern on its drop day.",
+  open: "Live. Players can take it now, and it stays playable in the archive.",
   closed: "Closed. The leaderboard is still visible.",
 };
 
@@ -35,7 +35,7 @@ export default async function EditQuizPage({ params, searchParams }: PageProps<"
   const quiz = quizData as Quiz;
   const status = quizStatus(quiz);
 
-  const [{ data: questions }, { data: keys }, { data: attempts }] = await Promise.all([
+  const [{ data: questions }, { data: keys }, { data: attempts }, { data: taken }] = await Promise.all([
     supabase.from("questions").select("id, position, prompt, image_path").eq("quiz_id", id).order("position"),
     supabase.from("question_answers").select("question_id, answers, questions!inner(quiz_id)").eq("questions.quiz_id", id),
     supabase
@@ -44,7 +44,14 @@ export default async function EditQuizPage({ params, searchParams }: PageProps<"
       .eq("quiz_id", id)
       .order("score", { ascending: false, nullsFirst: false })
       .order("submitted_at"),
+    supabase.from("quizzes").select("drop_date").not("drop_date", "is", null).neq("id", id),
   ]);
+  const takenDays = new Set((taken ?? []).map((t) => t.drop_date as string));
+  const dropOptions = dropDaysFrom(todayInDropZone(), 40)
+    .filter((d) => !takenDays.has(d))
+    .slice(0, 12);
+  if (quiz.drop_date && !dropOptions.includes(quiz.drop_date)) dropOptions.unshift(quiz.drop_date);
+  const questionCount = questions?.length ?? 0;
   const answersFor = new Map((keys ?? []).map((k) => [k.question_id, (k.answers as string[]).join("\n")]));
 
   return (
@@ -78,14 +85,31 @@ export default async function EditQuizPage({ params, searchParams }: PageProps<"
           <textarea id="description" name="description" className="textarea" defaultValue={quiz.description} />
           <span className="hint">Optional. Shown on the quiz page before players start.</span>
         </div>
-        <div className="grid-2">
-          <DateTimeField name="opens_at" label="Opens" defaultValue={quiz.opens_at} hint="Leave empty to open as soon as it's published." />
-          <DateTimeField name="closes_at" label="Closes" defaultValue={quiz.closes_at} hint="Leave empty to keep it open." />
+        <div className="field">
+          <label htmlFor="drop_date">Drop day</label>
+          <select id="drop_date" name="drop_date" className="input" defaultValue={quiz.drop_date ?? ""}>
+            <option value="">Not scheduled</option>
+            {dropOptions.map((d) => (
+              <option key={d} value={d}>
+                {formatDropDay(d)}
+                {d === quiz.drop_date ? " (current)" : ""}
+              </option>
+            ))}
+          </select>
+          <span className="hint">
+            Quizzes drop Monday, Wednesday, and Friday at midnight Eastern, one per day. Days that
+            already have a quiz aren&apos;t listed.
+          </span>
         </div>
         <label className="checkbox">
           <input type="checkbox" name="published" defaultChecked={quiz.published} />
           Published
         </label>
+        {!quiz.published && questionCount !== QUIZ_SIZE && (
+          <p className="hint">
+            Add all {QUIZ_SIZE} questions before publishing ({questionCount} so far).
+          </p>
+        )}
         <div className="row-actions">
           <SubmitButton pendingText="Saving…">Save details</SubmitButton>
           {sp.saved === "details" && <span className="muted small" role="status">Saved.</span>}
@@ -95,7 +119,9 @@ export default async function EditQuizPage({ params, searchParams }: PageProps<"
       {/* ---------------- Questions ---------------- */}
       <section className="stack-lg">
         <div className="stack">
-          <h2>Questions ({questions?.length ?? 0})</h2>
+          <h2>
+            Questions ({questionCount}/{QUIZ_SIZE})
+          </h2>
           <p className="muted small">
             Put each accepted answer on its own line. Marking ignores capital letters, punctuation, extra
             spaces, and a leading &ldquo;the&rdquo;, &ldquo;a&rdquo; or &ldquo;an&rdquo;, and treats
@@ -131,7 +157,12 @@ export default async function EditQuizPage({ params, searchParams }: PageProps<"
                     </button>
                   </form>
                   <form action={deleteQuestion.bind(null, id, q.id)}>
-                    <button className="button danger small-btn" aria-label={`Delete question ${i + 1}`}>
+                    <button
+                      className="button danger small-btn"
+                      disabled={quiz.published}
+                      title={quiz.published ? "Unpublish to remove a question" : undefined}
+                      aria-label={`Delete question ${i + 1}`}
+                    >
                       Delete
                     </button>
                   </form>
@@ -176,8 +207,11 @@ export default async function EditQuizPage({ params, searchParams }: PageProps<"
           );
         })}
 
+        {questionCount < QUIZ_SIZE ? (
         <form id="add" action={addQuestion.bind(null, id)} className="panel stack">
-          <h3>Add a question</h3>
+          <h3>
+            Add question {questionCount + 1} of {QUIZ_SIZE}
+          </h3>
           <div className="field">
             <label htmlFor="new-prompt">Question</label>
             <textarea id="new-prompt" name="prompt" className="textarea" required placeholder="Which planet has the most moons?" />
@@ -197,6 +231,12 @@ export default async function EditQuizPage({ params, searchParams }: PageProps<"
             {sp.saved === "added" && <span className="muted small" role="status">Question added.</span>}
           </div>
         </form>
+        ) : (
+          <p id="add" className="muted small" role="status">
+            {sp.saved === "added" ? "Question added. " : ""}All {QUIZ_SIZE} questions are in.
+            {!quiz.published && " Pick a drop day and publish when you're ready."}
+          </p>
+        )}
       </section>
 
       {/* ---------------- Submissions ---------------- */}
