@@ -19,7 +19,7 @@ export default async function SuggestPage({ searchParams }: PageProps<"/suggest"
       <h1>Suggest a quiz.</h1>
       <p>
         Ask for a category you&apos;d like to see, or write a whole round yourself. The best ones
-        make it into the Monday, Wednesday, and Friday drops.
+        make it into the daily drops.
       </p>
     </div>
   );

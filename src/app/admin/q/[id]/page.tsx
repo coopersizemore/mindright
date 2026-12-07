@@ -47,9 +47,9 @@ export default async function EditQuizPage({ params, searchParams }: PageProps<"
     supabase.from("quizzes").select("drop_date").not("drop_date", "is", null).neq("id", id),
   ]);
   const takenDays = new Set((taken ?? []).map((t) => t.drop_date as string));
-  const dropOptions = dropDaysFrom(todayInDropZone(), 40)
+  const dropOptions = dropDaysFrom(todayInDropZone(), 60)
     .filter((d) => !takenDays.has(d))
-    .slice(0, 12);
+    .slice(0, 21);
   if (quiz.drop_date && !dropOptions.includes(quiz.drop_date)) dropOptions.unshift(quiz.drop_date);
   const questionCount = questions?.length ?? 0;
   const answersFor = new Map((keys ?? []).map((k) => [k.question_id, (k.answers as string[]).join("\n")]));
@@ -100,8 +100,8 @@ export default async function EditQuizPage({ params, searchParams }: PageProps<"
             ))}
           </select>
           <span className="hint">
-            Quizzes drop Monday, Wednesday, and Friday at midnight Eastern, one per day. Days that
-            already have a quiz aren&apos;t listed.
+            Quizzes drop every day at midnight Eastern, one per day. Days that already have a quiz
+            aren&apos;t listed.
           </span>
         </div>
         <label className="checkbox">

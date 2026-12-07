@@ -45,7 +45,7 @@ export async function updateQuiz(quizId: string, formData: FormData) {
   const { supabase } = await requireAdmin();
   const dropDate = str(formData, "drop_date") || null;
   const published = formData.get("published") === "on";
-  if (dropDate && !isDropDay(dropDate)) fail(quizId, "Quizzes drop on Mondays, Wednesdays, and Fridays.");
+  if (dropDate && !isDropDay(dropDate)) fail(quizId, "Pick a valid drop day.");
 
   if (published) {
     if (!dropDate) fail(quizId, "Pick a drop day before publishing.");

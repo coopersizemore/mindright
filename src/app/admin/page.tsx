@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/session";
 import { QUIZ_SIZE, quizStatus, type Quiz } from "@/lib/quiz";
-import { formatDropDay, nextDropDay } from "@/lib/schedule";
+import { dropDaysFrom, formatDropDay, nextDropDay } from "@/lib/schedule";
 import { SubmitButton } from "@/components/submit-button";
 import { createQuiz } from "./actions";
 
@@ -25,6 +25,9 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   const quizzes = (data ?? []) as Quiz[];
   const next = nextDropDay();
   const nextIsCovered = quizzes.some((q) => q.published && q.drop_date === next);
+  // Days in the coming week with no published quiz: with a daily drop, gaps show up fast.
+  const publishedDays = new Set(quizzes.filter((q) => q.published).map((q) => q.drop_date));
+  const gaps = dropDaysFrom(next, 7).filter((d) => !publishedDays.has(d));
   const pending = (pendingRounds ?? 0) + (pendingCategories ?? 0);
 
   return (
@@ -32,8 +35,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       <div className="intro">
         <h1>Your quizzes</h1>
         <p>
-          Each quiz has {QUIZ_SIZE} questions and drops on a Monday, Wednesday, or Friday at midnight
-          Eastern.
+          Each quiz has {QUIZ_SIZE} questions. One drops every day at midnight Eastern.
         </p>
       </div>
 
@@ -41,6 +43,11 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
         <p className={nextIsCovered ? "muted" : "notice"}>
           Next drop: <strong>{formatDropDay(next)}</strong>.{" "}
           {nextIsCovered ? "A quiz is scheduled." : "Nothing is scheduled for it yet."}
+        </p>
+        <p className={gaps.length > 0 ? "notice" : "muted"}>
+          {gaps.length === 0
+            ? "The next 7 days are all covered."
+            : `Not covered in the next 7 days: ${gaps.map((d) => formatDropDay(d, true)).join(", ")}.`}
         </p>
         <p>
           <Link href="/admin/suggestions">Player suggestions</Link>

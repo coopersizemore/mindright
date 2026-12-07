@@ -57,11 +57,11 @@ export default async function Home() {
   return (
     <div className="stack-lg">
       <div className="intro">
-        <h1>{QUIZ_SIZE} questions, three times a week.</h1>
+        <h1>{QUIZ_SIZE} questions, every day.</h1>
         <p>
-          A new quiz drops every Monday, Wednesday, and Friday. Type your answers, get marked
-          straight away, and see where you land on the board. The next one drops{" "}
-          <strong>{formatDropDay(next)}</strong>.
+          A new quiz drops every day at midnight Eastern. Type your answers, get marked straight
+          away, and see where you land on the <Link href="/leaderboard">weekly board</Link>. The
+          next one drops <strong>{formatDropDay(next)}</strong>.
         </p>
       </div>
 

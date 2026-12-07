@@ -1,9 +1,9 @@
 # Mindright
 
-Trivia quizzes with a leaderboard. A new 5-question quiz drops every Monday,
-Wednesday, and Friday. Players sign in with Google, type answers, are marked on
-submit, and land on a per-quiz leaderboard plus all-time boards for total correct
-and average out of 5. Past quizzes stay playable in the archive. Players can
+Trivia quizzes with a leaderboard. A new 5-question quiz drops every day.
+Players sign in with Google, type answers, are marked on submit, and land on a
+per-quiz leaderboard, a weekly board, and all-time boards for total correct and
+average out of 5. Past quizzes stay playable in the archive. Players can
 request categories and submit whole rounds at `/suggest`; admins write quizzes and
 review suggestions at `/admin`.
 
@@ -21,11 +21,17 @@ Stack: Next.js 16 (Vercel) · Supabase (Postgres, Auth, Storage) · Cloudflare D
   admin page.
 - **Exactly 5 questions.** The database refuses a 6th question and won't let a
   quiz be published with fewer than 5.
-- **Fixed schedule.** Each quiz has a `drop_date`, which must be a Monday,
-  Wednesday, or Friday, with one quiz per day. It opens at midnight
-  America/New_York on that day (a trigger sets `opens_at`) and never closes.
-  The schedule logic lives in `src/lib/schedule.ts` and the
-  `20261207000000_schedule_and_suggestions.sql` migration; keep them in step.
+- **Daily schedule.** Each quiz has a `drop_date`, with one quiz per day. It
+  opens at midnight America/New_York on that day (a trigger sets `opens_at`)
+  and never closes. The schedule logic lives in `src/lib/schedule.ts` and the
+  `20261207000000_schedule_and_suggestions.sql` and
+  `20261207020000_daily_drops_weekly_board.sql` migrations; keep them in step.
+  The admin page flags any of the next 7 days with no published quiz.
+- **Weekly leaderboard.** `weekly_leaderboard` ranks total correct on the
+  quizzes that drop in a Monday–Sunday week (Eastern), counting only attempts
+  submitted before that week ends, so replaying the archive later doesn't
+  change a finished week. Ties go to less total time. `/leaderboard` shows this
+  week and last week above the all-time boards.
 - **Suggestions.** `category_requests` and `round_submissions` are private to the
   submitter and admins. Players can have at most 10 waiting category requests and
   5 waiting rounds. `create_quiz_from_round()` turns a round into a draft quiz

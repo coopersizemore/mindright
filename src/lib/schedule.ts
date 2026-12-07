@@ -1,10 +1,9 @@
 /**
- * Quizzes drop on Monday, Wednesday, and Friday at midnight Eastern, one per
- * day. The database enforces this too (see the schedule migration), so keep
- * these in step with mindright_private.set_quiz_opens_at().
+ * A quiz drops every day at midnight Eastern, one per day. The database
+ * enforces this too (see the schedule migrations), so keep these in step with
+ * mindright_private.set_quiz_opens_at() and mindright.weekly_leaderboard.
  */
 export const DROP_TIME_ZONE = "America/New_York";
-export const DROP_WEEKDAYS = [1, 3, 5]; // Date.getUTCDay(): Mon, Wed, Fri
 
 /** "YYYY-MM-DD" for today in the drop time zone. */
 export function todayInDropZone(now = new Date()) {
@@ -26,8 +25,9 @@ export function addDays(date: string, days: number) {
   return d.toISOString().slice(0, 10);
 }
 
+/** Any real calendar date: quizzes drop every day. */
 export function isDropDay(date: string) {
-  return /^\d{4}-\d{2}-\d{2}$/.test(date) && DROP_WEEKDAYS.includes(parse(date).getUTCDay());
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) && parse(date).toISOString().slice(0, 10) === date;
 }
 
 /** The next `count` drop days, starting from `from` (inclusive). */
@@ -45,6 +45,22 @@ export function dropDaysFrom(from: string, count: number) {
  */
 export function nextDropDay(now = new Date()) {
   return dropDaysFrom(addDays(todayInDropZone(now), 1), 1)[0];
+}
+
+/**
+ * The Monday that starts the week containing `date` ("YYYY-MM-DD"). Weeks run
+ * Monday to Sunday, matching Postgres date_trunc('week', ...).
+ */
+export function weekStart(date: string) {
+  const dow = parse(date).getUTCDay(); // 0 = Sunday
+  return addDays(date, dow === 0 ? -6 : 1 - dow);
+}
+
+/** "Dec 7 – Dec 13" for the week starting `monday`. */
+export function formatWeek(monday: string) {
+  const fmt = (d: string) =>
+    parse(d).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
+  return `${fmt(monday)} – ${fmt(addDays(monday, 6))}`;
 }
 
 /** "Monday, Dec 7" (or "Mon, Dec 7" when short). */
