@@ -62,6 +62,12 @@ export default async function QuizPage({ params, searchParams }: PageProps<"/q/[
         </Link>
       </div>
     );
+  } else if (user && quiz.author_id === user.id) {
+    action = (
+      <p className="notice">
+        You wrote this round, so you can&apos;t play it. Thanks for submitting it!
+      </p>
+    );
   } else if (attempt && status === "open") {
     action = (
       <Link href={`/q/${id}/play`} className="button">

@@ -65,6 +65,9 @@ export default async function EditQuizPage({ params, searchParams }: PageProps<"
           {STATUS_TEXT[status]}{" "}
           {quiz.published && <Link href={`/q/${id}`}>View as a player</Link>}
         </p>
+        {quiz.author_id && (
+          <p className="muted small">Made from a player&apos;s round. The player who wrote it can&apos;t play it.</p>
+        )}
       </div>
 
       {sp.error && (

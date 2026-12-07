@@ -28,7 +28,9 @@ Stack: Next.js 16 (Vercel) · Supabase (Postgres, Auth, Storage) · Cloudflare D
   `20261207000000_schedule_and_suggestions.sql` migration; keep them in step.
 - **Suggestions.** `category_requests` and `round_submissions` are private to the
   submitter and admins. Players can have at most 10 waiting category requests and
-  5 waiting rounds. `create_quiz_from_round()` turns a round into a draft quiz.
+  5 waiting rounds. `create_quiz_from_round()` turns a round into a draft quiz
+  and records the submitter as `quizzes.author_id`; `start_attempt()` refuses
+  to let the author play it.
 - **Admins** are rows in `mindright.admins`. There's no UI to grant admin, on purpose.
 
 ## Local development

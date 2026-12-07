@@ -47,7 +47,7 @@ export function RoundForm() {
     <form action={action} className="panel stack">
       <h2>Submit a whole round</h2>
       <p className="muted small">
-        Write all {QUIZ_SIZE} questions. If it gets picked, it drops as a quiz with your name on it.
+        Write all {QUIZ_SIZE} questions. If it gets picked, it drops as a quiz with your name on it (you won&apos;t be able to play that one).
         Put each accepted answer on its own line, including spelling variants and nicknames.
       </p>
       <div className="field">

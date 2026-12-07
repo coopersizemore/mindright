@@ -5,7 +5,7 @@ import { formatDropDay, nextDropDay } from "@/lib/schedule";
 
 type MyAttempt = { quiz_id: string; score: number | null; submitted_at: string | null };
 
-function QuizRow({ quiz, attempt }: { quiz: Quiz; attempt?: MyAttempt }) {
+function QuizRow({ quiz, attempt, userId }: { quiz: Quiz; attempt?: MyAttempt; userId?: string }) {
   return (
     <li>
       <Link href={`/q/${quiz.id}`} className="quiz-row">
@@ -17,6 +17,8 @@ function QuizRow({ quiz, attempt }: { quiz: Quiz; attempt?: MyAttempt }) {
             </span>
           ) : attempt ? (
             <span className="open-now">In progress</span>
+          ) : userId && quiz.author_id === userId ? (
+            <span>Your round</span>
           ) : (
             <span>Play</span>
           )}
@@ -67,7 +69,7 @@ export default async function Home() {
         <h2>Latest</h2>
         {latest ? (
           <ul className="quiz-list">
-            <QuizRow quiz={latest} attempt={myAttempts.get(latest.id)} />
+            <QuizRow quiz={latest} attempt={myAttempts.get(latest.id)} userId={user?.id} />
           </ul>
         ) : (
           <p className="muted" style={{ padding: "1rem 0" }}>
@@ -90,7 +92,7 @@ export default async function Home() {
           </p>
           <ul className="quiz-list">
             {archive.map((q) => (
-              <QuizRow key={q.id} quiz={q} attempt={myAttempts.get(q.id)} />
+              <QuizRow key={q.id} quiz={q} attempt={myAttempts.get(q.id)} userId={user?.id} />
             ))}
           </ul>
         </section>

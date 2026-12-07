@@ -6,6 +6,8 @@ export type Quiz = {
   opens_at: string | null;
   closes_at: string | null;
   drop_date: string | null;
+  /** Set when the quiz came from a player's round. That player can't play it. */
+  author_id: string | null;
   question_count: number;
   created_at: string;
 };
