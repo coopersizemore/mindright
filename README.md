@@ -26,7 +26,7 @@ npm install
 npm run dev
 ```
 
-Add `http://localhost:3000/auth/callback` to Supabase → Authentication → URL
+Add `http://localhost:3000/**` to Supabase → Authentication → URL
 Configuration → Redirect URLs.
 
 ## Deploying
@@ -40,8 +40,8 @@ Everything lives in its own `mindright` and `mindright_private` schemas plus a
 2. **Project Settings → Data API → Exposed schemas**: add `mindright` and save.
    Without this, every request fails with "Invalid schema: mindright".
 3. **Authentication → URL Configuration → Redirect URLs**: add
-   `https://mindright.coopersizemore.dev/auth/callback` and
-   `http://localhost:3000/auth/callback`. Leave the Site URL alone if another app
+   `https://mindright.coopersizemore.dev/**` and
+   `http://localhost:3000/**`. Leave the Site URL alone if another app
    uses it. If the Mindright URL is missing here, sign-in falls back to the
    Site URL and lands on the other app.
 4. **Google sign-in**: players sign in with Google only.
