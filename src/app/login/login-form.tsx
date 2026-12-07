@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { signInWithGoogle, type LoginState } from "./actions";
+import Link from "next/link";
 import { SubmitButton } from "@/components/submit-button";
 
 export function LoginForm({ next }: { next: string }) {
@@ -16,6 +17,10 @@ export function LoginForm({ next }: { next: string }) {
         </p>
       )}
       <SubmitButton pendingText="Opening Google…">Continue with Google</SubmitButton>
+      <p className="muted small">
+        By continuing, you agree to the <Link href="/terms">terms</Link> and{" "}
+        <Link href="/privacy">privacy policy</Link>.
+      </p>
     </form>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Kalam } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div className="frame">
           <SiteHeader />
           <main>{children}</main>
+          <SiteFooter />
         </div>
       </body>
     </html>
