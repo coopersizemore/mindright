@@ -19,8 +19,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       </div>
       {sp.error && (
         <p className="form-error" role="alert">
-          That sign-in link didn&apos;t work. It may have expired or been opened in a different
-          browser. Send yourself a new one.
+          Sign-in didn&apos;t finish. Try again.
         </p>
       )}
       <LoginForm next={next} />

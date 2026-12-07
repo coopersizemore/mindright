@@ -42,11 +42,14 @@ Everything lives in its own `mindright` and `mindright_private` schemas plus a
 3. **Authentication → URL Configuration → Redirect URLs**: add
    `https://mindright.coopersizemore.dev/auth/callback` and
    `http://localhost:3000/auth/callback`. Leave the Site URL alone if another app
-   uses it. If the Mindright URL is missing here, sign-in links fall back to the
-   Site URL and land on the other app.
-4. **Authentication → Emails → SMTP Settings**: if the project doesn't already use
-   custom SMTP, turn it on (for example Resend). Supabase's built-in sender only
-   delivers to your own team's addresses and a handful of emails an hour.
+   uses it. If the Mindright URL is missing here, sign-in falls back to the
+   Site URL and lands on the other app.
+4. **Google sign-in**: players sign in with Google only.
+   - In Google Cloud Console → APIs & Services → Credentials, create an OAuth
+     client ID (type "Web application"). Under Authorized redirect URIs add
+     `https://<project-ref>.supabase.co/auth/v1/callback`.
+   - In Supabase → Authentication → Sign In / Providers → Google, turn it on and
+     paste the client ID and client secret.
 5. **Project Settings → API Keys**: copy the project URL and the publishable key
    (`sb_publishable_…`).
 6. Sign in on the deployed site once, then make yourself admin:
@@ -56,9 +59,9 @@ Everything lives in its own `mindright` and `mindright_private` schemas plus a
    select id from auth.users where email = 'YOUR_EMAIL';
    ```
 
-Sharing a project means sharing sign-in: accounts, the email sender, and email
-templates are common to every app in the project. Mindright still requires players
-to pick a Mindright display name, and Mindright admin is separate.
+Sharing a project means sharing sign-in: accounts and auth providers are common
+to every app in the project. Mindright still requires players to pick a Mindright
+display name, and Mindright admin is separate.
 
 ### 2. Vercel
 

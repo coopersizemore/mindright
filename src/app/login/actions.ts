@@ -1,10 +1,11 @@
 "use server";
 
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/session";
 
-export type LoginState = { status: "idle" | "sent" | "error"; message?: string; email?: string };
+export type LoginState = { status: "idle" | "error"; message?: string };
 
 async function siteUrl() {
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
@@ -14,30 +15,20 @@ async function siteUrl() {
   return `${proto}://${host}`;
 }
 
-export async function sendMagicLink(_prev: LoginState, formData: FormData): Promise<LoginState> {
-  const email = String(formData.get("email") ?? "").trim();
+export async function signInWithGoogle(_prev: LoginState, formData: FormData): Promise<LoginState> {
   const next = safeNext(formData.get("next"));
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return { status: "error", message: "Enter a valid email address.", email };
-  }
-
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithOtp({
-    email,
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
     options: {
-      shouldCreateUser: true,
-      emailRedirectTo: `${await siteUrl()}/auth/callback?next=${encodeURIComponent(next)}`,
+      redirectTo: `${await siteUrl()}/auth/callback?next=${encodeURIComponent(next)}`,
     },
   });
 
-  if (error) {
-    const message =
-      error.status === 429
-        ? "Too many sign-in emails were sent recently. Wait a minute and try again."
-        : `Couldn't send the email: ${error.message}`;
-    return { status: "error", message, email };
+  if (error || !data.url) {
+    return { status: "error", message: `Couldn't start Google sign-in: ${error?.message ?? "no URL returned"}` };
   }
 
-  return { status: "sent", email };
+  redirect(data.url);
 }
