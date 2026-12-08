@@ -15,6 +15,7 @@ export async function SiteHeader() {
         </Link>
         <nav className="site-nav" aria-label="Main">
           <Link href="/leaderboard">Leaderboard</Link>
+          <Link href="/leagues">Leagues</Link>
           <Link href="/suggest">Suggest</Link>
           {isAdmin && <Link href="/admin">Admin</Link>}
           {user ? (

@@ -37,6 +37,15 @@ Stack: Next.js 16 (Vercel) · Supabase (Postgres, Auth, Storage) · Cloudflare D
   5 waiting rounds. `create_quiz_from_round()` turns a round into a draft quiz
   and records the submitter as `quizzes.author_id`; `start_attempt()` refuses
   to let the author play it.
+- **Leagues** are private leaderboards for a group of friends (`/leagues`).
+  Anyone with a display name can start one (up to 10 they own); members join
+  through an invite link (`/join/<code>`) that any member can share, up to 50
+  per league. Only the owner can rename, delete, or remove players. A removed
+  player keeps a `removed_at` row so the link can't bring them back until the
+  owner lets them back in. League standings filter the global leaderboard
+  views to the members and re-rank in the app (`src/lib/leagues.ts`).
+  Creating and joining go through `create_league()` and `join_league()` so
+  the caps can't be skipped.
 - **Admins** are rows in `mindright.admins`. There's no UI to grant admin, on purpose.
 
 ## Local development

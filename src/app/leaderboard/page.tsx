@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getSession } from "@/lib/session";
 import { QUIZ_SIZE } from "@/lib/quiz";
 import { addDays, formatWeek, todayInDropZone, weekStart } from "@/lib/schedule";
@@ -71,7 +72,10 @@ export default async function OverallLeaderboardPage() {
     <div className="boards">
       <div className="intro">
         <h1>Leaderboard</h1>
-        <p>This week&apos;s race, plus how everyone stacks up across every round.</p>
+        <p>
+          This week&apos;s race, plus how everyone stacks up across every round. Want a board of just
+          your friends? <Link href="/leagues">Start a league</Link>.
+        </p>
       </div>
       <Leaderboard
         caption={`This week, ${formatWeek(thisWeek)}`}
