@@ -1,15 +1,38 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Kalam } from "next/font/google";
+import { Archivo, Bungee, Kalam, Permanent_Marker, Yellowtail } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import "./globals.css";
 
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
+// Body text.
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
-  axes: ["opsz", "wdth"],
+  axes: ["wdth"],
 });
 
+// Bar-sign headings.
+const bungee = Bungee({
+  variable: "--font-bungee",
+  subsets: ["latin"],
+  weight: "400",
+});
+
+// The neon wordmark.
+const yellowtail = Yellowtail({
+  variable: "--font-yellowtail",
+  subsets: ["latin"],
+  weight: "400",
+});
+
+// The host's whiteboard marker: scores, ranks, marks.
+const marker = Permanent_Marker({
+  variable: "--font-permanent-marker",
+  subsets: ["latin"],
+  weight: "400",
+});
+
+// Ballpoint answers on the answer sheet.
 const kalam = Kalam({
   variable: "--font-kalam",
   subsets: ["latin"],
@@ -23,7 +46,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${bricolage.variable} ${kalam.variable}`}>
+    <html lang="en" className={`${archivo.variable} ${bungee.variable} ${yellowtail.variable} ${marker.variable} ${kalam.variable}`}>
       <body>
         <div className="frame">
           <SiteHeader />

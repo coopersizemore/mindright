@@ -17,7 +17,9 @@ export default async function OverallLeaderboardPage() {
   const [{ data: weekly }, { data: totals }, { data: averages }] = await Promise.all([
     supabase
       .from("weekly_leaderboard")
-      .select("week_start, user_id, display_name, rank, total_score, quizzes_played, total_duration_ms")
+      .select(
+        "week_start, user_id, display_name, rank, total_score, quizzes_played, total_duration_ms",
+      )
       .in("week_start", [thisWeek, lastWeek])
       .order("rank")
       .limit(400),
@@ -66,64 +68,56 @@ export default async function OverallLeaderboardPage() {
   }));
 
   return (
-    <div className="stack-lg">
+    <div className="boards">
       <div className="intro">
         <h1>Leaderboard</h1>
-        <p>This week&apos;s race, plus how everyone stacks up across every quiz.</p>
+        <p>This week&apos;s race, plus how everyone stacks up across every round.</p>
       </div>
-
-      <section className="stack">
-        <Leaderboard
-          caption={`This week · ${formatWeek(thisWeek)}`}
-          rows={weekRows(thisWeek)}
-          currentUserId={user?.id}
-          scoreLabel="Correct"
-          empty="No one has played this week's quizzes yet. Be the first."
-        />
-        <p className="muted small">
+      <Leaderboard
+        caption={`This week, ${formatWeek(thisWeek)}`}
+        rows={weekRows(thisWeek)}
+        currentUserId={user?.id}
+        scoreLabel="Correct"
+        empty="No one has played this week's quizzes yet. Be the first."
+      >
+        <p className="board-note">
           Total correct on the quizzes that drop Monday to Sunday (Eastern), played before the week
           ends. A new week starts Monday at midnight. Ties go to whoever spent less time.
         </p>
-      </section>
+      </Leaderboard>
 
       {lastWeekRows.length > 0 && (
-        <section className="stack">
-          <Leaderboard
-            caption={`Last week · ${formatWeek(lastWeek)}`}
-            rows={lastWeekRows}
-            currentUserId={user?.id}
-            scoreLabel="Correct"
-            empty=""
-          />
-        </section>
-      )}
-
-      <section className="stack">
         <Leaderboard
-          caption="All-time total correct"
-          rows={totalRows}
+          caption={`Last week, ${formatWeek(lastWeek)}`}
+          rows={lastWeekRows}
           currentUserId={user?.id}
           scoreLabel="Correct"
-          empty="No one has finished a quiz yet. Be the first."
+          empty=""
         />
-        <p className="muted small">Ties go to whoever spent less time overall.</p>
-      </section>
-
-      <section className="stack">
-        <Leaderboard
-          caption={`All-time average out of ${QUIZ_SIZE}`}
-          rows={averageRows}
-          currentUserId={user?.id}
-          scoreLabel="Average"
-          timeLabel="Avg time"
-          outOf={QUIZ_SIZE}
-          empty="No one has finished a quiz yet. Be the first."
-        />
-        <p className="muted small">
+      )}
+      <Leaderboard
+        caption="All-time total correct"
+        rows={totalRows}
+        currentUserId={user?.id}
+        scoreLabel="Correct"
+        empty="No one has finished a quiz yet. Be the first."
+      >
+        <p className="board-note">Ties go to whoever spent less time overall.</p>
+      </Leaderboard>
+      <Leaderboard
+        caption={`All-time average out of ${QUIZ_SIZE}`}
+        rows={averageRows}
+        currentUserId={user?.id}
+        scoreLabel="Average"
+        timeLabel="Avg time"
+        outOf={QUIZ_SIZE}
+        empty="No one has finished a quiz yet. Be the first."
+      >
+        <p className="board-note">
           Average correct answers per quiz played. Ties go to whoever has played more quizzes, then
           the faster average time.
         </p>
-      </section>
+      </Leaderboard>
     </div>
   );
 }

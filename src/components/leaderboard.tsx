@@ -18,6 +18,7 @@ export function Leaderboard({
   timeLabel = "Time",
   outOf,
   empty,
+  children,
 }: {
   rows: BoardRow[];
   caption: string;
@@ -26,46 +27,60 @@ export function Leaderboard({
   timeLabel?: string;
   outOf?: number;
   empty: string;
+  /** Notes written under the board. */
+  children?: React.ReactNode;
 }) {
   if (rows.length === 0) {
     return (
-      <section className="stack">
-        <h2>{caption}</h2>
-        <p className="muted">{empty}</p>
+      <section className="whiteboard">
+        <h2 className="board-caption">{caption}</h2>
+        <p className="board-empty">{empty}</p>
+        {children}
       </section>
     );
   }
 
   return (
-    <table className="board">
-      <caption>{caption}</caption>
-      <thead>
-        <tr>
-          <th scope="col">#</th>
-          <th scope="col">Player</th>
-          <th scope="col" className="right-col">{scoreLabel}</th>
-          <th scope="col" className="right-col">{timeLabel}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r) => (
-          <tr
-            key={r.user_id}
-            className={[r.user_id === currentUserId ? "me" : "", r.rank === 1 ? "top" : ""].join(" ").trim() || undefined}
-          >
-            <td className="rank">{r.rank}</td>
-            <td>
-              {r.display_name}
-              {r.detail && <span className="muted small"> {r.detail}</span>}
-            </td>
-            <td className="right-col">
-              <strong>{r.score}</strong>
-              {outOf != null && <span className="muted">/{outOf}</span>}
-            </td>
-            <td className="right-col muted">{formatDuration(r.duration_ms)}</td>
+    <section className="whiteboard">
+      <table className="board">
+        <caption>{caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Player</th>
+            <th scope="col" className="right-col">
+              {scoreLabel}
+            </th>
+            <th scope="col" className="right-col">
+              {timeLabel}
+            </th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr
+              key={r.user_id}
+              className={
+                [r.user_id === currentUserId ? "me" : "", r.rank === 1 ? "top" : ""]
+                  .join(" ")
+                  .trim() || undefined
+              }
+            >
+              <td className="rank">{r.rank}</td>
+              <td>
+                {r.display_name}
+                {r.detail && <span className="muted small"> {r.detail}</span>}
+              </td>
+              <td className="right-col">
+                <strong>{r.score}</strong>
+                {outOf != null && <span className="muted">/{outOf}</span>}
+              </td>
+              <td className="right-col muted">{formatDuration(r.duration_ms)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {children}
+    </section>
   );
 }
