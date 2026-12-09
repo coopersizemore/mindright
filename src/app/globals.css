@@ -951,6 +951,40 @@ main {
   color: var(--ink);
 }
 
+/* the quiz description, pinned to the sheet like a sticky note */
+.quiz-brief {
+  margin: 0 0 var(--line);
+  padding: 0.5rem 1rem;
+  background: rgba(255, 255, 255, 0.45);
+  border-left: 4px solid var(--marker-blue);
+  border-radius: 2px;
+}
+
+.quiz-brief summary {
+  cursor: pointer;
+  font-family: var(--font-marker);
+  color: var(--marker-blue);
+  line-height: calc(var(--line) - 1rem);
+  list-style: none;
+}
+
+.quiz-brief summary::-webkit-details-marker {
+  display: none;
+}
+
+.quiz-brief summary::after {
+  content: " \25B4"; /* ▴ */
+}
+
+.quiz-brief:not([open]) summary::after {
+  content: " \25BE"; /* ▾ */
+}
+
+.quiz-brief p {
+  margin: 0.5rem 0 0.25rem;
+  white-space: pre-wrap;
+}
+
 .q-list {
   list-style: none;
   margin: 0;

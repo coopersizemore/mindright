@@ -36,6 +36,7 @@ export default async function PlayPage({ params }: PageProps<"/q/[id]/play">) {
       quizId={id}
       attemptId={attempt.id}
       title={(quiz as Quiz).title}
+      description={(quiz as Quiz).description}
       startedAt={attempt.started_at}
       questions={(questions ?? []).map((q) => ({
         id: q.id,

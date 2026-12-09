@@ -25,16 +25,46 @@ function Clock({ startedAt }: { startedAt: string }) {
   );
 }
 
+const BRIEF_KEY = "mindright:brief-collapsed";
+
+// The quiz description, kept on the sheet while playing. Collapsible; the
+// choice is remembered across quizzes.
+function QuizBrief({ text }: { text: string }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(BRIEF_KEY) === "1" && ref.current) ref.current.open = false;
+    } catch {}
+  }, []);
+  return (
+    <details
+      ref={ref}
+      className="quiz-brief"
+      open
+      onToggle={(e) => {
+        try {
+          localStorage.setItem(BRIEF_KEY, e.currentTarget.open ? "0" : "1");
+        } catch {}
+      }}
+    >
+      <summary>About this quiz</summary>
+      <p>{text}</p>
+    </details>
+  );
+}
+
 export function PlayForm({
   quizId,
   attemptId,
   title,
+  description,
   startedAt,
   questions,
 }: {
   quizId: string;
   attemptId: string;
   title: string;
+  description?: string | null;
   startedAt: string;
   questions: Q[];
 }) {
@@ -77,6 +107,8 @@ export function PlayForm({
         <h1>{title}</h1>
         <Clock startedAt={startedAt} />
       </div>
+
+      {description?.trim() && <QuizBrief text={description} />}
 
       <ol className="q-list">
         {questions.map((q, i) => (
